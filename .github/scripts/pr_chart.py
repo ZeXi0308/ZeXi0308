@@ -24,9 +24,9 @@ USER = "ZeXi0308"
 # Repositories left off the chart, as owner/repo; compared without case.
 HIDDEN = {
     "ROCm/mori",
-    "ai-dynamo/nixl",
     "VictoriaMetrics/VictoriaTraces",
     "kai-scheduler/api",
+    "prometheus/common",
 }
 
 ROOT = Path(__file__).resolve().parents[2]
