@@ -1,6 +1,6 @@
 # Zachary Zhao
 
-Hi 👋, I'm Zachary, a master's student in HPC at Politecnico di Milano. My master's research focuses on communication optimization for LLMs. I'm interested in GPU infrastructure for LLM workloads and am currently learning about and exploring areas such as inference serving and KV cache management, GPU communication, and GPU scheduling and fault remediation on Kubernetes. I have AI infra internship experience at Meshy AI, Tencent, and Ericsson.
+Hi 👋, I'm Zachary, a master's student in HPC at Politecnico di Milano. My master's research focuses on communication optimization for LLMs. With AI infra internship experience at Meshy AI, Tencent, and Ericsson, I'm interested in GPU infrastructure for LLM workloads and am currently learning about and exploring areas such as inference serving and KV cache management, GPU communication, and GPU scheduling and fault remediation on Kubernetes.
 
 Feel free to reach out on [LinkedIn](https://www.linkedin.com/in/zacharyzhao0803/) or by email at [ongarabazanadi77@gmail.com](mailto:ongarabazanadi77@gmail.com).
 
