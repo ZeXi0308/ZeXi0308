@@ -1,54 +1,40 @@
 #!/usr/bin/env python3
-"""Draw merged pull requests per repository as pr-chart-light.svg and pr-chart-dark.svg.
+"""Write the pull request chart into README.md between the pr-chart markers.
 
-Each repository gets one bar whose length follows its merged-PR count, with the
-PR numbers listed under the bar. The files are written at the repository root.
-The script exits without writing when the search fails or comes back incomplete,
-so the last good chart stays in place.
+Finds the public repositories outside the user's own account where the user has
+merged or open pull requests, skips forks and the names in HIDDEN, and writes one
+block per repository: a bar (merged in purple, open in green) and the PR numbers
+as links. The script exits without writing when a request fails or a search comes
+back incomplete, so the last good chart stays in place.
 """
 
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
+from html import escape
 from pathlib import Path
-from xml.sax.saxutils import escape
 
 USER = "ZeXi0308"
-REPOS = [  # display order
-    "NVIDIA/NVSentinel",
-    "llm-d/llm-d-router",
-    "uccl-project/uccl",
-    "kvcache-ai/Mooncake",
-    "kai-scheduler/KAI-Scheduler",
-]
-
-# GitHub's text colors and its color for merged pull requests.
-THEMES = {
-    "light": {"fg": "#1f2328", "muted": "#59636e", "bar": "#8250df"},
-    "dark": {"fg": "#f0f6fc", "muted": "#9198a1", "bar": "#ab7df8"},
+# Repositories left off the chart, as owner/repo; compared without case.
+HIDDEN = {
+    "ROCm/mori",
+    "ai-dynamo/nixl",
+    "VictoriaMetrics/VictoriaTraces",
+    "kai-scheduler/api",
 }
 
-WIDTH = 800
-PAD = 16
-HEAD_H = 34  # title line
-NAME_SIZE = 14
-NAME_ADVANCE = 0.62 * NAME_SIZE  # generous average glyph width
-NUM_SIZE = 12
-NUM_ADVANCE = 0.6 * NUM_SIZE  # monospace glyph width
-COUNT_W = 36
-ROW_H = 22  # name and bar
-LINE_H = 18  # one line of PR numbers
-GAP = 14  # between repositories
+START = "<!-- pr-chart:start -->"
+END = "<!-- pr-chart:end -->"
+BARS = {"merged": ".github/readme/bar-merged.svg", "open": ".github/readme/bar-open.svg"}
+BAR_MAX = 400  # pixels for the repository with the most pull requests
 
-SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif'
-MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'
+API = "https://api.github.com"
 
 
-def search_merged(user, repos, token):
-    """Return {lowercase owner/repo: [PR numbers]} for the user's merged PRs in repos."""
-    query = " ".join(["is:pr", "is:merged", f"author:{user}"] + [f"repo:{r}" for r in repos])
+def get_json(url, token):
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -56,97 +42,98 @@ def search_merged(user, repos, token):
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as response:
+        return json.load(response)
+
+
+def search(query, token):
+    """Return {owner/repo: [PR numbers]} for an issue search."""
     numbers = {}
     page = 1
     while True:
         params = urllib.parse.urlencode({"q": query, "per_page": 100, "page": page})
-        request = urllib.request.Request(f"https://api.github.com/search/issues?{params}", headers=headers)
-        with urllib.request.urlopen(request, timeout=30) as response:
-            data = json.load(response)
+        data = get_json(f"{API}/search/issues?{params}", token)
         if data["incomplete_results"]:
             sys.exit("search results are incomplete; keeping the current chart")
         for item in data["items"]:
-            repo = item["repository_url"].split("/repos/", 1)[1].lower()
+            repo = item["repository_url"].split("/repos/", 1)[1]
             numbers.setdefault(repo, []).append(item["number"])
-        if page * 100 >= data["total_count"]:
+        if page * 100 >= min(data["total_count"], 1000):  # the search API stops at 1000
             return numbers
         page += 1
 
 
-def wrap(tokens, max_chars):
-    lines, line = [], ""
-    for token in tokens:
-        candidate = f"{line} {token}" if line else token
-        if line and len(candidate) > max_chars:
-            lines.append(line)
-            line = token
-        else:
-            line = candidate
-    if line:
-        lines.append(line)
-    return lines
+def shown(repo, token, hidden):
+    """Whether the chart shows repo: not hidden, still visible, and not a fork."""
+    if repo.lower() in hidden:
+        return False
+    try:
+        return not get_json(f"{API}/repos/{repo}", token)["fork"]
+    except urllib.error.HTTPError as error:
+        if error.code == 404:  # deleted or no longer public
+            return False
+        raise
 
 
-def render(rows, theme):
-    colors = THEMES[theme]
-    bar_x = PAD + max(len(name) for name, _ in rows) * NAME_ADVANCE + 20
-    bar_max = WIDTH - bar_x - PAD - COUNT_W
-    num_chars = int((WIDTH - bar_x - PAD) // NUM_ADVANCE)
-    most = max(len(nums) for _, nums in rows)
-    total = sum(len(nums) for _, nums in rows)
+def bar(kind, width):
+    return f'<img src="{BARS[kind]}" width="{width}" height="10" alt="{kind}">'
 
-    parts = [f'<text class="head" x="{PAD}" y="{PAD + 14}">{total} merged pull requests</text>']
-    y = PAD + HEAD_H
-    for name, nums in rows:
-        owner, repo = name.split("/", 1)
-        bar_len = max(4.0, bar_max * len(nums) / most)
-        parts.append(
-            f'<text class="name" x="{PAD}" y="{y + 15}"><tspan class="owner">{escape(owner)}/</tspan>{escape(repo)}</text>'
+
+def links(repo, numbers):
+    return " ".join(f'<a href="https://github.com/{repo}/pull/{n}">#{n}</a>' for n in numbers)
+
+
+def render(rows):
+    most = max(len(merged) + len(opened) for _, merged, opened in rows)
+    merged_total = sum(len(merged) for _, merged, _ in rows)
+    open_total = sum(len(opened) for _, _, opened in rows)
+    blocks = [f'<p>{bar("merged", 10)} {merged_total} merged &nbsp; {bar("open", 10)} {open_total} open</p>']
+    for repo, merged, opened in rows:
+        name = escape(repo)
+        bars, counts = "", []
+        for kind, numbers in (("merged", merged), ("open", opened)):
+            if numbers:
+                bars += bar(kind, max(4, round(BAR_MAX * len(numbers) / most)))
+                counts.append(f"{len(numbers)} {kind}")
+        numbers = links(name, merged)
+        if opened:
+            numbers += (" &nbsp;·&nbsp; " if merged else "") + "open: " + links(name, opened)
+        pulls = f"https://github.com/{name}/pulls?q=is%3Apr+author%3A{USER}"
+        blocks.append(
+            "<p>\n"
+            f'<a href="https://github.com/{name}"><b>{name}</b></a><br>\n'
+            f'<a href="{pulls}">{bars}</a> {", ".join(counts)}<br>\n'
+            f"{numbers}\n"
+            "</p>"
         )
-        parts.append(f'<rect class="bar" x="{bar_x:.1f}" y="{y + 6}" width="{bar_len:.1f}" height="10" rx="5"/>')
-        parts.append(f'<text class="count" x="{bar_x + bar_len + 8:.1f}" y="{y + 15}">{len(nums)}</text>')
-        y += ROW_H
-        for line in wrap([f"#{n}" for n in nums], num_chars):
-            parts.append(f'<text class="nums" x="{bar_x:.1f}" y="{y + 12}">{line}</text>')
-            y += LINE_H
-        y += GAP
-    height = int(y - GAP + PAD)
-
-    style = (
-        f".head{{font:600 14px {SANS};fill:{colors['fg']}}}"
-        f".name{{font:600 {NAME_SIZE}px {SANS};fill:{colors['fg']}}}"
-        f".owner{{font-weight:400;fill:{colors['muted']}}}"
-        f".count{{font:600 13px {SANS};fill:{colors['fg']}}}"
-        f".nums{{font:{NUM_SIZE}px {MONO};fill:{colors['muted']}}}"
-        f".bar{{fill:{colors['bar']}}}"
-    )
-    return "\n".join(
-        [
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" '
-            f'viewBox="0 0 {WIDTH} {height}" role="img" aria-labelledby="title">',
-            '<title id="title">Merged pull requests by repository</title>',
-            f"<style>{style}</style>",
-            *parts,
-            "</svg>",
-            "",
-        ]
-    )
+    return "\n\n".join(blocks)
 
 
 def main():
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-    found = search_merged(USER, REPOS, token)
-    rows = [(repo, sorted(found.get(repo.lower(), []))) for repo in REPOS]
-    rows = [(repo, nums) for repo, nums in rows if nums]
+    scope = f"is:pr is:public author:{USER} -user:{USER}"
+    merged = search(f"{scope} is:merged", token)
+    opened = search(f"{scope} is:open", token)
+    hidden = {name.lower() for name in HIDDEN}
+    rows = [
+        (repo, sorted(merged.get(repo, [])), sorted(opened.get(repo, [])))
+        for repo in sorted(set(merged) | set(opened))
+        if shown(repo, token, hidden)
+    ]
     if not rows:
-        sys.exit("no merged pull requests found; keeping the current chart")
-    root = Path(__file__).resolve().parents[2]
-    for theme in THEMES:
-        path = root / f"pr-chart-{theme}.svg"
-        svg = render(rows, theme)
-        if not path.exists() or path.read_text() != svg:
-            path.write_text(svg)
-            print(f"wrote {path.name}")
+        sys.exit("no pull requests found; keeping the current chart")
+    rows.sort(key=lambda row: (-len(row[1]), -len(row[2]), row[0].lower()))
+
+    readme = Path(__file__).resolve().parents[2] / "README.md"
+    text = readme.read_text()
+    if START not in text or END not in text:
+        sys.exit("README.md has no pr-chart markers")
+    head, rest = text.split(START, 1)
+    tail = rest.split(END, 1)[1]
+    updated = f"{head}{START}\n{render(rows)}\n{END}{tail}"
+    if updated != text:
+        readme.write_text(updated)
+        print("updated README.md")
 
 
 if __name__ == "__main__":
