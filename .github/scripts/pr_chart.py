@@ -6,7 +6,7 @@ merged or open pull requests, skips forks and the names in HIDDEN, and draws one
 card with a row per repository: the owner's avatar, a bar split into merged
 (purple) and open (green), and the PR numbers as tags. Writes the light and dark
 SVGs under .github/readme/ and, between the pr-chart markers in README.md, the
-image plus a collapsed list of the PRs with their titles, larger changes first. Exits without writing when a request
+image plus a collapsed table of PR links, larger changes first in each cell. Exits without writing when a request
 fails or a search comes back incomplete, so the last good chart stays in place.
 """
 
@@ -78,7 +78,7 @@ def get_json(url, token):
 
 
 def search(query, token):
-    """Return {owner/repo: {PR number: title}} for an issue search."""
+    """Return {owner/repo: [PR numbers]} for an issue search."""
     found = {}
     page = 1
     while True:
@@ -88,7 +88,7 @@ def search(query, token):
             sys.exit("search results are incomplete; keeping the current chart")
         for item in data["items"]:
             repo = item["repository_url"].split("/repos/", 1)[1]
-            found.setdefault(repo, {})[item["number"]] = item["title"]
+            found.setdefault(repo, []).append(item["number"])
         if page * 100 >= min(data["total_count"], 1000):  # the search API stops at 1000
             return found
         page += 1
@@ -215,7 +215,7 @@ def render(rows, avatars, theme):
     )
 
 
-def readme_section(rows, titles, sizes):
+def readme_section(rows, sizes):
     chart = RAW + CHART
     lines = [
         "<picture>",
@@ -224,16 +224,21 @@ def readme_section(rows, titles, sizes):
         "</picture>",
         "",
         "<details>",
-        "<summary>Pull requests (🟣 merged · 🟢 open)</summary>",
+        "<summary>PR links</summary>",
         "",
+        "| Repository | 🟣 Merged | 🟢 Open |",
+        "| --- | --- | --- |",
     ]
     for repo, merged, opened in rows:
-        lines += [f'<p><b><a href="https://github.com/{repo}">{repo}</a></b></p>', "<ul>"]
-        for mark, numbers in (("🟣", merged), ("🟢", opened)):
-            for n in sorted(numbers, key=lambda n: (-sizes[repo, n], n)):  # larger changes first
-                lines.append(f'<li>{mark} <a href="https://github.com/{repo}/pull/{n}">#{n}</a> {escape(titles[repo, n], quote=False)}</li>')
-        lines += ["</ul>", ""]
-    return "\n".join(lines + ["</details>"])
+        cells = (
+            " ".join(
+                f"[#{n}](https://github.com/{repo}/pull/{n})"
+                for n in sorted(numbers, key=lambda n: (-sizes[repo, n], n))  # larger changes first
+            )
+            for numbers in (merged, opened)
+        )
+        lines.append(f"| [{repo}](https://github.com/{repo}) | {' | '.join(cells)} |")
+    return "\n".join(lines + ["", "</details>"])
 
 
 def write(path, content):
@@ -257,14 +262,13 @@ def main():
         info = repo_info(repo, token)
         if info is None or info["fork"]:
             continue
-        rows.append((repo, sorted(merged.get(repo, {})), sorted(opened.get(repo, {}))))
+        rows.append((repo, sorted(merged.get(repo, [])), sorted(opened.get(repo, []))))
         owner = repo.split("/")[0]
         if owner not in avatars:
             avatars[owner] = avatar(info["owner"]["avatar_url"])
     if not rows:
         sys.exit("no pull requests found; keeping the current chart")
     rows.sort(key=lambda row: (-len(row[1]), -len(row[2]), row[0].lower()))
-    titles = {(repo, n): title for found in (merged, opened) for repo, prs in found.items() for n, title in prs.items()}
     sizes = {(repo, n): pr_size(repo, n, token) for repo, m, o in rows for n in m + o}
 
     readme = ROOT / "README.md"
@@ -274,7 +278,7 @@ def main():
     for theme in THEMES:
         write(ROOT / CHART.format(theme), render(rows, avatars, theme))
     head, rest = text.split(START, 1)
-    write(readme, f"{head}{START}\n{readme_section(rows, titles, sizes)}\n{END}{rest.split(END, 1)[1]}")
+    write(readme, f"{head}{START}\n{readme_section(rows, sizes)}\n{END}{rest.split(END, 1)[1]}")
 
 
 if __name__ == "__main__":
