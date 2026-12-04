@@ -1,0 +1,30 @@
+name: PR chart
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/scripts/pr_chart.py
+      - .github/workflows/pr-chart.yml
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Render the chart
+        run: python3 .github/scripts/pr_chart.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Commit the chart if it changed
+        run: |
+          git add pr-chart-light.svg pr-chart-dark.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update PR chart'
+          git push

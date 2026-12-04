@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="322" viewBox="0 0 800 322" role="img" aria-labelledby="title">
+<title id="title">Merged pull requests by repository</title>
+<style>.head{font:600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#f0f6fc}.name{font:600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#f0f6fc}.owner{font-weight:400;fill:#9198a1}.count{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#f0f6fc}.nums{font:12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;fill:#9198a1}.bar{fill:#ab7df8}</style>
+<text class="head" x="16" y="30">30 merged pull requests</text>
+<text class="name" x="16" y="65"><tspan class="owner">NVIDIA/</tspan>NVSentinel</text>
+<rect class="bar" x="270.4" y="56" width="477.6" height="10" rx="5"/>
+<text class="count" x="756.0" y="65">11</text>
+<text class="nums" x="270.4" y="84">#2032 #2149 #2166 #2168 #2178 #2180 #2399 #2401 #2403 #2407 #2588</text>
+<text class="name" x="16" y="119"><tspan class="owner">llm-d/</tspan>llm-d-router</text>
+<rect class="bar" x="270.4" y="110" width="434.2" height="10" rx="5"/>
+<text class="count" x="712.6" y="119">10</text>
+<text class="nums" x="270.4" y="138">#3945 #3948 #3974 #3995 #4016 #4085 #4405 #4471 #4478 #4479</text>
+<text class="name" x="16" y="173"><tspan class="owner">uccl-project/</tspan>uccl</text>
+<rect class="bar" x="270.4" y="164" width="173.7" height="10" rx="5"/>
+<text class="count" x="452.0" y="173">4</text>
+<text class="nums" x="270.4" y="192">#1112 #1114 #1120 #1159</text>
+<text class="name" x="16" y="227"><tspan class="owner">kvcache-ai/</tspan>Mooncake</text>
+<rect class="bar" x="270.4" y="218" width="86.8" height="10" rx="5"/>
+<text class="count" x="365.2" y="227">2</text>
+<text class="nums" x="270.4" y="246">#5689 #5724</text>
+<text class="name" x="16" y="281"><tspan class="owner">kai-scheduler/</tspan>KAI-Scheduler</text>
+<rect class="bar" x="270.4" y="272" width="130.3" height="10" rx="5"/>
+<text class="count" x="408.6" y="281">3</text>
+<text class="nums" x="270.4" y="300">#2529 #2530 #2552</text>
+</svg>
