@@ -24,7 +24,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Commit the chart if it changed
         run: |
-          git add README.md
+          git add README.md .github/readme
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update PR chart'
           git push
