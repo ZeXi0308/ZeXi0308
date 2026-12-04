@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="636" viewBox="0 0 800 636" role="img" aria-labelledby="title">
 <title id="title">Open-source pull requests by repository</title>
-<style>.title{font:600 16px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#f0f6fc}.legend{font:12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#9198a1}.name{font:600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#f0f6fc}.owner{font-weight:400;fill:#9198a1}.count{font:12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#9198a1}.tag{font:11px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}.track{fill:#21262d}.rule{stroke:#3d444d}.frame{fill:none;stroke:#3d444d}</style>
+<style>.title{font:600 16px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#f0f6fc}.legend{font:12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#9198a1}.name{font:600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#f0f6fc}.owner{font-weight:400;fill:#9198a1}.count{font:12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#9198a1}.tag{font:11px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}.rule{stroke:#3d444d}.frame{fill:none;stroke:#3d444d}</style>
 <defs><clipPath id="avatar" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx="0.22"/></clipPath><linearGradient id="merged"><stop offset="0" stop-color="#8957e5"/><stop offset="1" stop-color="#ab7df8"/></linearGradient><linearGradient id="open"><stop offset="0" stop-color="#238636"/><stop offset="1" stop-color="#3fb950"/></linearGradient></defs>
 <rect x="0.5" y="0.5" width="799" height="635" rx="10" fill="#0d1117" stroke="#3d444d"/>
 <text class="title" x="24" y="40">Open-source pull requests</text>
@@ -14,7 +14,6 @@
 <rect x="24" y="76" width="28" height="28" rx="6" class="frame"/>
 <text class="name" x="64" y="87"><tspan class="owner">NVIDIA/</tspan>NVSentinel</text>
 <text class="count" x="776" y="87" text-anchor="end">11 merged</text>
-<rect x="64" y="95" width="712" height="8" rx="4" class="track"/>
 <clipPath id="bar0"><rect x="64" y="95" width="522.1" height="8" rx="4"/></clipPath>
 <g clip-path="url(#bar0)">
 <rect x="64" y="95" width="522.1" height="8" fill="url(#merged)"/>
@@ -35,7 +34,6 @@
 <rect x="24" y="152" width="28" height="28" rx="6" class="frame"/>
 <text class="name" x="64" y="163"><tspan class="owner">llm-d/</tspan>llm-d-router</text>
 <text class="count" x="776" y="163" text-anchor="end">10 merged · 5 open</text>
-<rect x="64" y="171" width="712" height="8" rx="4" class="track"/>
 <clipPath id="bar1"><rect x="64" y="171" width="712.0" height="8" rx="4"/></clipPath>
 <g clip-path="url(#bar1)">
 <rect x="64" y="171" width="474.7" height="8" fill="url(#merged)"/>
@@ -61,7 +59,6 @@
 <rect x="24" y="252" width="28" height="28" rx="6" class="frame"/>
 <text class="name" x="64" y="263"><tspan class="owner">uccl-project/</tspan>uccl</text>
 <text class="count" x="776" y="263" text-anchor="end">4 merged</text>
-<rect x="64" y="271" width="712" height="8" rx="4" class="track"/>
 <clipPath id="bar2"><rect x="64" y="271" width="189.9" height="8" rx="4"/></clipPath>
 <g clip-path="url(#bar2)">
 <rect x="64" y="271" width="189.9" height="8" fill="url(#merged)"/>
@@ -75,7 +72,6 @@
 <rect x="24" y="328" width="28" height="28" rx="6" class="frame"/>
 <text class="name" x="64" y="339"><tspan class="owner">kai-scheduler/</tspan>KAI-Scheduler</text>
 <text class="count" x="776" y="339" text-anchor="end">3 merged · 3 open</text>
-<rect x="64" y="347" width="712" height="8" rx="4" class="track"/>
 <clipPath id="bar3"><rect x="64" y="347" width="284.8" height="8" rx="4"/></clipPath>
 <g clip-path="url(#bar3)">
 <rect x="64" y="347" width="142.4" height="8" fill="url(#merged)"/>
@@ -92,7 +88,6 @@
 <rect x="24" y="404" width="28" height="28" rx="6" class="frame"/>
 <text class="name" x="64" y="415"><tspan class="owner">kvcache-ai/</tspan>Mooncake</text>
 <text class="count" x="776" y="415" text-anchor="end">2 merged · 3 open</text>
-<rect x="64" y="423" width="712" height="8" rx="4" class="track"/>
 <clipPath id="bar4"><rect x="64" y="423" width="237.3" height="8" rx="4"/></clipPath>
 <g clip-path="url(#bar4)">
 <rect x="64" y="423" width="94.9" height="8" fill="url(#merged)"/>
@@ -108,7 +103,6 @@
 <rect x="24" y="480" width="28" height="28" rx="6" class="frame"/>
 <text class="name" x="64" y="491"><tspan class="owner">sgl-project/</tspan>sglang</text>
 <text class="count" x="776" y="491" text-anchor="end">3 open</text>
-<rect x="64" y="499" width="712" height="8" rx="4" class="track"/>
 <clipPath id="bar5"><rect x="64" y="499" width="142.4" height="8" rx="4"/></clipPath>
 <g clip-path="url(#bar5)">
 <rect x="64.0" y="499" width="142.4" height="8" fill="url(#open)"/>
@@ -121,7 +115,6 @@
 <rect x="24" y="556" width="28" height="28" rx="6" class="frame"/>
 <text class="name" x="64" y="567"><tspan class="owner">prometheus/</tspan>common</text>
 <text class="count" x="776" y="567" text-anchor="end">1 open</text>
-<rect x="64" y="575" width="712" height="8" rx="4" class="track"/>
 <clipPath id="bar6"><rect x="64" y="575" width="47.5" height="8" rx="4"/></clipPath>
 <g clip-path="url(#bar6)">
 <rect x="64.0" y="575" width="47.5" height="8" fill="url(#open)"/>

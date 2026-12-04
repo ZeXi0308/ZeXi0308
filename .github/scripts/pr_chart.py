@@ -6,7 +6,7 @@ merged or open pull requests, skips forks and the names in HIDDEN, and draws one
 card with a row per repository: the owner's avatar, a bar split into merged
 (purple) and open (green), and the PR numbers as tags. Writes the light and dark
 SVGs under .github/readme/ and, between the pr-chart markers in README.md, the
-image plus a collapsed table of PR links. Exits without writing when a request
+image plus a collapsed list of the PRs with their titles, larger changes first. Exits without writing when a request
 fails or a search comes back incomplete, so the last good chart stays in place.
 """
 
@@ -39,11 +39,11 @@ API = "https://api.github.com"
 # GitHub's own colors; each bar is a gradient between two shades.
 THEMES = {
     "light": {
-        "bg": "#ffffff", "border": "#d1d9e0", "fg": "#1f2328", "muted": "#59636e", "track": "#eef1f4",
+        "bg": "#ffffff", "border": "#d1d9e0", "fg": "#1f2328", "muted": "#59636e",
         "merged": ("#8250df", "#a475f9", "#8250df"), "open": ("#1a7f37", "#2da44e", "#1a7f37"), "tag": 0.10,
     },
     "dark": {
-        "bg": "#0d1117", "border": "#3d444d", "fg": "#f0f6fc", "muted": "#9198a1", "track": "#21262d",
+        "bg": "#0d1117", "border": "#3d444d", "fg": "#f0f6fc", "muted": "#9198a1",
         "merged": ("#8957e5", "#ab7df8", "#ab7df8"), "open": ("#238636", "#3fb950", "#3fb950"), "tag": 0.16,
     },
 }  # per kind: gradient start, gradient end, tag text
@@ -78,8 +78,8 @@ def get_json(url, token):
 
 
 def search(query, token):
-    """Return {owner/repo: [PR numbers]} for an issue search."""
-    numbers = {}
+    """Return {owner/repo: {PR number: title}} for an issue search."""
+    found = {}
     page = 1
     while True:
         params = urllib.parse.urlencode({"q": query, "per_page": 100, "page": page})
@@ -88,9 +88,9 @@ def search(query, token):
             sys.exit("search results are incomplete; keeping the current chart")
         for item in data["items"]:
             repo = item["repository_url"].split("/repos/", 1)[1]
-            numbers.setdefault(repo, []).append(item["number"])
+            found.setdefault(repo, {})[item["number"]] = item["title"]
         if page * 100 >= min(data["total_count"], 1000):  # the search API stops at 1000
-            return numbers
+            return found
         page += 1
 
 
@@ -102,6 +102,12 @@ def repo_info(repo, token):
         if error.code == 404:
             return None
         raise
+
+
+def pr_size(repo, number, token):
+    """Lines added plus lines deleted; the PR list shows larger changes first."""
+    pr = get_json(f"{API}/repos/{repo}/pulls/{number}", token)
+    return pr["additions"] + pr["deletions"]
 
 
 def avatar(url):
@@ -164,7 +170,6 @@ def render(rows, avatars, theme):
         bar_y = y + 19
         merged_w = BAR_W * len(merged) / most
         open_w = BAR_W * len(opened) / most
-        body.append(f'<rect x="{TEXT_X}" y="{bar_y}" width="{BAR_W}" height="8" rx="4" class="track"/>')
         body.append(
             f'<clipPath id="bar{index}"><rect x="{TEXT_X}" y="{bar_y}" width="{max(8, merged_w + open_w):.1f}" height="8" rx="4"/></clipPath>'
         )
@@ -192,7 +197,6 @@ def render(rows, avatars, theme):
         f".owner{{font-weight:400;fill:{c['muted']}}}"
         f".count{{font:12px {SANS};fill:{c['muted']}}}"
         f".tag{{font:11px {MONO}}}"
-        f".track{{fill:{c['track']}}}"
         f".rule{{stroke:{c['border']}}}"
         f".frame{{fill:none;stroke:{c['border']}}}"
     )
@@ -211,7 +215,7 @@ def render(rows, avatars, theme):
     )
 
 
-def readme_section(rows):
+def readme_section(rows, titles, sizes):
     chart = RAW + CHART
     lines = [
         "<picture>",
@@ -220,15 +224,16 @@ def readme_section(rows):
         "</picture>",
         "",
         "<details>",
-        "<summary>PR links</summary>",
+        "<summary>Pull requests (🟣 merged · 🟢 open)</summary>",
         "",
-        "| Repository | Merged | Open |",
-        "| --- | --- | --- |",
     ]
     for repo, merged, opened in rows:
-        cells = (" ".join(f"[#{n}](https://github.com/{repo}/pull/{n})" for n in nums) for nums in (merged, opened))
-        lines.append(f"| [{repo}](https://github.com/{repo}) | {' | '.join(cells)} |")
-    return "\n".join(lines + ["", "</details>"])
+        lines += [f'<p><b><a href="https://github.com/{repo}">{repo}</a></b></p>', "<ul>"]
+        for mark, numbers in (("🟣", merged), ("🟢", opened)):
+            for n in sorted(numbers, key=lambda n: (-sizes[repo, n], n)):  # larger changes first
+                lines.append(f'<li>{mark} <a href="https://github.com/{repo}/pull/{n}">#{n}</a> {escape(titles[repo, n], quote=False)}</li>')
+        lines += ["</ul>", ""]
+    return "\n".join(lines + ["</details>"])
 
 
 def write(path, content):
@@ -252,13 +257,15 @@ def main():
         info = repo_info(repo, token)
         if info is None or info["fork"]:
             continue
-        rows.append((repo, sorted(merged.get(repo, [])), sorted(opened.get(repo, []))))
+        rows.append((repo, sorted(merged.get(repo, {})), sorted(opened.get(repo, {}))))
         owner = repo.split("/")[0]
         if owner not in avatars:
             avatars[owner] = avatar(info["owner"]["avatar_url"])
     if not rows:
         sys.exit("no pull requests found; keeping the current chart")
     rows.sort(key=lambda row: (-len(row[1]), -len(row[2]), row[0].lower()))
+    titles = {(repo, n): title for found in (merged, opened) for repo, prs in found.items() for n, title in prs.items()}
+    sizes = {(repo, n): pr_size(repo, n, token) for repo, m, o in rows for n in m + o}
 
     readme = ROOT / "README.md"
     text = readme.read_text(encoding="utf-8")
@@ -267,7 +274,7 @@ def main():
     for theme in THEMES:
         write(ROOT / CHART.format(theme), render(rows, avatars, theme))
     head, rest = text.split(START, 1)
-    write(readme, f"{head}{START}\n{readme_section(rows)}\n{END}{rest.split(END, 1)[1]}")
+    write(readme, f"{head}{START}\n{readme_section(rows, titles, sizes)}\n{END}{rest.split(END, 1)[1]}")
 
 
 if __name__ == "__main__":
