@@ -219,7 +219,7 @@ def readme_section(rows, sizes):
     chart = RAW + CHART
     lines = [
         "<details>",
-        "<summary>Pull requests by repository</summary>",
+        "<summary>Open-source contributions</summary>",
         "<br>",
         "",
         "<picture>",

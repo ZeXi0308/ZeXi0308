@@ -4,11 +4,9 @@ Hi 👋, I'm Zachary, a master's student in HPC at Politecnico di Milano. My mas
 
 Feel free to reach out on [LinkedIn](https://www.linkedin.com/in/zacharyzhao0803/) or by email at [ongarabazanadi77@gmail.com](mailto:ongarabazanadi77@gmail.com).
 
-## Open-source contributions
-
 <!-- pr-chart:start -->
 <details>
-<summary>Pull requests by repository</summary>
+<summary>Open-source contributions</summary>
 <br>
 
 <picture>
