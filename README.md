@@ -7,13 +7,14 @@ Feel free to reach out on [LinkedIn](https://www.linkedin.com/in/zacharyzhao0803
 ## Open-source contributions
 
 <!-- pr-chart:start -->
+<details>
+<summary>Pull requests by repository</summary>
+<br>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ZeXi0308/ZeXi0308/main/.github/readme/pr-chart-dark.svg">
   <img alt="Open-source pull requests by repository" src="https://raw.githubusercontent.com/ZeXi0308/ZeXi0308/main/.github/readme/pr-chart-light.svg">
 </picture>
-
-<details>
-<summary>PR links</summary>
 
 | Repository | 🟣 Merged | 🟢 Open |
 | --- | --- | --- |

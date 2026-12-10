@@ -218,13 +218,14 @@ def render(rows, avatars, theme):
 def readme_section(rows, sizes):
     chart = RAW + CHART
     lines = [
+        "<details>",
+        "<summary>Pull requests by repository</summary>",
+        "<br>",
+        "",
         "<picture>",
         f'  <source media="(prefers-color-scheme: dark)" srcset="{chart.format("dark")}">',
         f'  <img alt="Open-source pull requests by repository" src="{chart.format("light")}">',
         "</picture>",
-        "",
-        "<details>",
-        "<summary>PR links</summary>",
         "",
         "| Repository | 🟣 Merged | 🟢 Open |",
         "| --- | --- | --- |",
