@@ -29,50 +29,61 @@ HIDDEN = {
     "kai-scheduler/api",
     "prometheus/common",
 }
-# Representative pull requests, described by hand, in display order. A PR shows
-# only while it is merged or open; owner/repo is compared without case.
+# Representative pull requests, described by hand: repository -> PR -> (area, text),
+# in display order. A PR shows only while it is merged or open; owner/repo is
+# compared without case.
 HIGHLIGHTS = {
     "llm-d/llm-d-router": {
-        4016: "Requests waiting on a KV transfer no longer count as queue depth, so decode "
-        "endpoints in P/D pools that run a handful of sequences are no longer scored as saturated.",
-        5001: "Admission checks saturation per prefill and decode stage instead of a pool-wide "
-        "average, so sheddable requests are no longer admitted while the decode endpoints are overloaded.",
-        4610: "An optional shorter queue-wait budget while a queue stays overloaded. On one L4 under "
-        "bursts and 1.5× overload, median TTFT fell from 30.4 s to 3.4 s and all 750 burst requests were still served.",
+        4610: ("Flow control", "Shortens the queue-wait budget while a queue stays overloaded. On one L4 "
+               "under bursts and 1.5× overload, median TTFT fell from 30.4 s to 3.4 s, and all 750 burst "
+               "requests were still served."),
+        4464: ("Flow control", "Reserves KV cache for the decode growth of running requests, so new "
+               "requests wait in the queue instead of stalling mid-stream. On four workloads past vLLM's "
+               "KV capacity, up to 248 streams stalled over 5 s by default; none did with the reserve."),
+        4405: ("Flow control", "Flow cleanup no longer blocks the dispatch loop: one cycle that collected "
+               "20,000 flows held up every enqueue and dispatch for 2.9 s, and now returns in 13 ms."),
+        4641: ("Flow control", "Requests released but not yet placed count as load, so a burst no longer "
+               "floods the engine queues: on two vLLM servers the queue peaked at 13 instead of 64."),
+        5230: ("Flow control", "Adds the in-flight load producer when the config leaves it out. On two "
+               "vLLM servers, waiting requests fell from 44 to the target of 10, and TTFT of priority-10 "
+               "requests from 15 s to 3.7 s."),
+        4471: ("SLO scheduling", "The TTFT SLO is measured from request arrival, so time spent queued "
+               "counts against it. In the PR's test, short requests met their objective 36 of 48 times "
+               "instead of 0, with median TTFT 90 ms instead of 727 ms."),
+        5002: ("SLO scheduling", "A request that sets only a TTFT or only a TPOT SLO is checked against "
+               "that one; the missing one used to count as 0 ms, so every endpoint failed and sheddable "
+               "requests were rejected."),
+        5239: ("SLO scheduling", "A running request without a TPOT SLO no longer hides the tightest TPOT "
+               "SLO on its endpoint, so a request predicted to slow a running request past its SLO is no "
+               "longer admitted."),
+        4016: ("P/D disaggregation", "Requests waiting on a KV transfer no longer count as queue depth, so "
+               "decode endpoints that run a handful of sequences are no longer scored as saturated."),
     },
     "NVIDIA/NVSentinel": {
-        2149: "The remediation attempt count now survives post-repair validation, so "
-        "`maxRemediationAttempts` stops a node that keeps failing validation.",
-        2588: "A node whose quarantine outlives the event TTL is drained for a new fault "
-        "instead of being retried without end.",
+        2032: ("Validation", "Post-repair validation no longer returns a node to service when a new fault "
+               "arrived after its last readiness check."),
+        2149: ("Remediation", "The remediation attempt cap now holds while validation keeps the node, so a "
+               "node that keeps failing validation is no longer repaired again and again."),
     },
     "uccl-project/uccl": {
-        1120: "Opt-in cooperative scheduling for the P2P proxies, so a small transfer on one "
-        "connection no longer waits behind a whole KV-cache transfer on another.",
-        1159: "RC-mode multipath selection scores paths by measured RTT; it was scoring raw "
-        "timestamps, which favoured paths with older completions.",
+        1120: ("P2P transfer", "Opt-in cooperative scheduling for the P2P proxies, so a small transfer on "
+               "one connection no longer waits behind a whole KV-cache transfer on another."),
     },
     "kvcache-ai/Mooncake": {
-        5723: "The Store's transfer engine skips the RDMA notification channel it never uses, "
-        "saving 32 MiB of pinned host memory per endpoint and a polling thread per client.",
-        5724: "Retuned the count-min sketch behind hot-cache admission: of 40,000 keys read "
-        "once, 3 are copied into the hot cache instead of 30,197.",
+        5723: ("Transfer engine", "The Store no longer sets up the RDMA notification channel it never uses: "
+               "32 MiB less pinned memory per endpoint, and the first read from a new peer took 4–11 ms "
+               "instead of 11–25 ms."),
+        5724: ("Cache admission", "The hot-cache admission gate stops letting one-shot keys through: of "
+               "40,000 keys read once, 3 were copied into the hot cache instead of 30,197."),
     },
     "kai-scheduler/KAI-Scheduler": {
-        2530: "Queue status and `kai_queue_allocated_gpus` count every device of a multi-device "
-        "fractional GPU pod; a pod with 0.5 GPU on each of two devices was reported as 0.5 GPU.",
-        2832: "Reclaim evaluates the quota check once per victim queue instead of once per job, "
-        "making a full reclaim cycle 10–14% faster in the in-repo benchmarks with the same decisions.",
-    },
-    "ai-dynamo/nixl": {
-        2727: "The libfabric backend's `striping_threshold` now takes effect; it was parsed and "
-        "logged, but descriptors stayed striped at 128 KiB.",
-        2860: "A completion-queue error fails only the transfer it belongs to; transfers to "
-        "healthy peers used to fail too and could be freed with requests still in flight.",
-    },
-    "sgl-project/sglang": {
-        57031: "PD decode servers take decode slots from the free-list tail, so incoming KV lands "
-        "in contiguous slots: p90 TTFT 2.3–2.4 s instead of 5.3–12.8 s, and no failed transfers at 1.2 req/s.",
+        2530: ("GPU accounting", "Allocated GPUs count every device of a multi-device fractional pod; a pod "
+               "with 0.5 GPU on each of two devices showed up in queue status and metrics as 0.5 GPU."),
+        2794: ("Fair share", "Time-based fair share measures a project against its department's share. With "
+               "two departments, two equal projects held the GPUs in 100% and 0% of cycles; with this "
+               "change, 47% and 52%."),
+        2832: ("Reclaim", "Reclaim checks quotas once per victim queue instead of once per job: a full "
+               "reclaim cycle is 10–14% faster in the repo's benchmarks, with the same decisions."),
     },
 }
 
@@ -274,21 +285,26 @@ def readme_section(rows, sizes):
         f'  <img alt="Open-source pull requests by repository" src="{chart.format("light")}">',
         "</picture>",
         "",
-        "| Repository | PR | Highlight |",
-        "| --- | --- | --- |",
+        "| Repository | Area | PR | Highlight |",
+        "| --- | --- | --- | --- |",
     ]
     highlights = {repo.lower(): notes for repo, notes in HIGHLIGHTS.items()}
     for repo, merged, opened in rows:
         shown = [
-            (n, text)
-            for n, text in highlights.get(repo.lower(), {}).items()
+            (n, area, text)
+            for n, (area, text) in highlights.get(repo.lower(), {}).items()
             if n in merged or n in opened
         ]
-        for i, (n, text) in enumerate(shown):
-            # The repository is named on its first row only.
+        previous = None
+        for i, (n, area, text) in enumerate(shown):
+            # The repository and the area are named on the first row of their group only.
             name = f"[{repo.split('/')[1]}](https://github.com/{repo})" if i == 0 else ""
+            label = area if area != previous else ""
+            previous = area
             status = "🟣" if n in merged else "🟢"
-            lines.append(f"| {name} | {status}&nbsp;[#{n}](https://github.com/{repo}/pull/{n}) | {text} |")
+            lines.append(
+                f"| {name} | {label} | {status}&nbsp;[#{n}](https://github.com/{repo}/pull/{n}) | {text} |"
+            )
     lines += [
         "",
         "<details>",
