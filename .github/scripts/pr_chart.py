@@ -5,8 +5,9 @@ Finds the public repositories outside the user's own account where the user has
 merged or open pull requests, skips forks and the names in HIDDEN, and draws one
 card with a row per repository: the owner's avatar, a bar split into merged
 (purple) and open (green), and the PR numbers as tags. Writes the light and dark
-SVGs under .github/readme/ and, between the pr-chart markers in README.md, the
-image plus a collapsed table of PR links, larger changes first in each cell. Exits without writing when a request
+SVGs under .github/readme/ and, between the pr-chart markers in README.md, a
+collapsed section with the image, the HIGHLIGHTS table, and a nested table of PR
+links, larger changes first in each cell. Exits without writing when a request
 fails or a search comes back incomplete, so the last good chart stays in place.
 """
 
@@ -27,6 +28,52 @@ HIDDEN = {
     "VictoriaMetrics/VictoriaTraces",
     "kai-scheduler/api",
     "prometheus/common",
+}
+# Representative pull requests, described by hand, in display order. A PR shows
+# only while it is merged or open; owner/repo is compared without case.
+HIGHLIGHTS = {
+    "llm-d/llm-d-router": {
+        4016: "Requests waiting on a KV transfer no longer count as queue depth, so decode "
+        "endpoints in P/D pools that run a handful of sequences are no longer scored as saturated.",
+        5001: "Admission checks saturation per prefill and decode stage instead of a pool-wide "
+        "average, so sheddable requests are no longer admitted while the decode endpoints are overloaded.",
+        4610: "An optional shorter queue-wait budget while a queue stays overloaded. On one L4 under "
+        "bursts and 1.5× overload, median TTFT fell from 30.4 s to 3.4 s and all 750 burst requests were still served.",
+    },
+    "NVIDIA/NVSentinel": {
+        2149: "The remediation attempt count now survives post-repair validation, so "
+        "`maxRemediationAttempts` stops a node that keeps failing validation.",
+        2588: "A node whose quarantine outlives the event TTL is drained for a new fault "
+        "instead of being retried without end.",
+    },
+    "uccl-project/uccl": {
+        1120: "Opt-in cooperative scheduling for the P2P proxies, so a small transfer on one "
+        "connection no longer waits behind a whole KV-cache transfer on another.",
+        1159: "RC-mode multipath selection scores paths by measured RTT; it was scoring raw "
+        "timestamps, which favoured paths with older completions.",
+    },
+    "kvcache-ai/Mooncake": {
+        5723: "The Store's transfer engine skips the RDMA notification channel it never uses, "
+        "saving 32 MiB of pinned host memory per endpoint and a polling thread per client.",
+        5724: "Retuned the count-min sketch behind hot-cache admission: of 40,000 keys read "
+        "once, 3 are copied into the hot cache instead of 30,197.",
+    },
+    "kai-scheduler/KAI-Scheduler": {
+        2530: "Queue status and `kai_queue_allocated_gpus` count every device of a multi-device "
+        "fractional GPU pod; a pod with 0.5 GPU on each of two devices was reported as 0.5 GPU.",
+        2832: "Reclaim evaluates the quota check once per victim queue instead of once per job, "
+        "making a full reclaim cycle 10–14% faster in the in-repo benchmarks with the same decisions.",
+    },
+    "ai-dynamo/nixl": {
+        2727: "The libfabric backend's `striping_threshold` now takes effect; it was parsed and "
+        "logged, but descriptors stayed striped at 128 KiB.",
+        2860: "A completion-queue error fails only the transfer it belongs to; transfers to "
+        "healthy peers used to fail too and could be freed with requests still in flight.",
+    },
+    "sgl-project/sglang": {
+        57031: "PD decode servers take decode slots from the free-list tail, so incoming KV lands "
+        "in contiguous slots: p90 TTFT 2.3–2.4 s instead of 5.3–12.8 s, and no failed transfers at 1.2 req/s.",
+    },
 }
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -227,6 +274,26 @@ def readme_section(rows, sizes):
         f'  <img alt="Open-source pull requests by repository" src="{chart.format("light")}">',
         "</picture>",
         "",
+        "| Repository | PR | Highlight |",
+        "| --- | --- | --- |",
+    ]
+    highlights = {repo.lower(): notes for repo, notes in HIGHLIGHTS.items()}
+    for repo, merged, opened in rows:
+        shown = [
+            (n, text)
+            for n, text in highlights.get(repo.lower(), {}).items()
+            if n in merged or n in opened
+        ]
+        for i, (n, text) in enumerate(shown):
+            # The repository is named on its first row only.
+            name = f"[{repo.split('/')[1]}](https://github.com/{repo})" if i == 0 else ""
+            status = "🟣" if n in merged else "🟢"
+            lines.append(f"| {name} | {status}&nbsp;[#{n}](https://github.com/{repo}/pull/{n}) | {text} |")
+    lines += [
+        "",
+        "<details>",
+        "<summary>All PR links</summary>",
+        "",
         "| Repository | 🟣 Merged | 🟢 Open |",
         "| --- | --- | --- |",
     ]
@@ -239,7 +306,7 @@ def readme_section(rows, sizes):
             for numbers in (merged, opened)
         )
         lines.append(f"| [{repo}](https://github.com/{repo}) | {' | '.join(cells)} |")
-    return "\n".join(lines + ["", "</details>"])
+    return "\n".join(lines + ["", "</details>", "", "</details>"])
 
 
 def write(path, content):
