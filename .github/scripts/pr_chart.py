@@ -36,56 +36,59 @@ HIDDEN = {
 HIGHLIGHTS = {
     "llm-d/llm-d-router": [
         ("P/D disaggregation", [4016, 4478, 4479],
-         "Requests waiting on a KV transfer no longer count as queue depth, so decode endpoints in P/D "
-         "pools that run a handful of sequences are no longer scored as saturated. The follow-ups apply "
-         "the same correction to the probabilistic admitter and the utilization filter."),
+         "Subtracts requests waiting on a KV transfer from queue depth in the saturation detector, the "
+         "admitter and the filter. With two transfers per decode endpoint, the admitter's saturation "
+         "reading falls from 0.4 to 0."),
         ("SLO scheduling", [4471],
-         "The TTFT SLO is measured from request arrival, so time spent queued counts against it. In the "
-         "PR's test, short requests met their objective 36 of 48 times instead of 0, with median TTFT "
-         "90 ms instead of 727 ms."),
+         "Charges queueing time to the TTFT SLO, so the admitter sheds requests that would miss their "
+         "deadline. On-time first tokens rise from 0 to 36 of 48, and median TTFT of short requests falls "
+         "from 727 ms to 90 ms."),
         ("Flow control", [4405, 5139],
-         "Flow cleanup no longer blocks the dispatch loop: a cycle that collected 20,000 flows held up "
-         "every enqueue and dispatch for 2.9 s, and now returns in 13 ms. The follow-up skips the cleanup "
-         "scans for IDs folded into `other`, which took another 3.2–5.6 s per cycle."),
+         "Moves flow-metric cleanup off the dispatch loop and skips it for IDs folded into `other`. At "
+         "20,000 flows, a GC cycle blocks dispatch for 13 ms, down from 2.9 s."),
         ("Flow control", [4610],
-         "Shortens the queue-wait budget while a queue stays overloaded. On one L4 under bursts and 1.5× "
-         "overload, median TTFT fell from 30.4 s to 3.4 s, and all 750 burst requests were still served."),
+         "Switches an overloaded band to a short queue-wait budget until its backlog clears. On one L4 at "
+         "1.5× overload, median TTFT drops from 30.4 s to 3.4 s with all 750 burst requests served."),
         ("Flow control", [4464],
-         "Reserves KV cache for the decode growth of running requests, so new requests wait in the queue "
-         "instead of stalling mid-stream. On four workloads past vLLM's KV capacity, up to 248 streams "
-         "stalled over 5 s by default; none did with the reserve."),
+         "Reserves KV cache for the remaining decode growth of running requests, so new requests wait in "
+         "the flow-control queue before the engine preempts. On workloads past vLLM's KV capacity, "
+         "preemptions fall from 20–70% of requests to 0."),
     ],
     "NVIDIA/NVSentinel": [
         ("Validation", [2032],
-         "Post-repair validation no longer returns a node to service when a new fault arrived after its "
-         "last readiness check."),
+         "Re-checks readiness on the live node inside the release patch, so a node that picks up a new "
+         "fault after its last check stays gated. The request fails with a `ReleaseBlocked` condition "
+         "naming the node."),
         ("Remediation", [2149],
-         "The remediation attempt cap now holds while validation keeps the node, so a node that keeps "
-         "failing validation is no longer repaired again and again."),
+         "Keeps the remediation attempt count through post-repair validation and resets it when "
+         "validation releases the node, so `maxRemediationAttempts` caps a node that keeps failing "
+         "validation."),
     ],
     "kvcache-ai/Mooncake": [
         ("Transfer engine", [5723],
-         "The Store no longer sets up the RDMA notification channel it never uses: 32 MiB less pinned "
-         "memory per endpoint, and the first read from a new peer took 4–11 ms instead of 11–25 ms."),
+         "Turns off the RDMA notification channel for the Store's engines with a per-engine switch. Each "
+         "new endpoint pins 0 MiB, down from 32 MiB, and the first read from a new peer takes 4–11 ms, "
+         "down from 11–25 ms."),
         ("Cache admission", [5724],
-         "The hot-cache admission gate stops letting one-shot keys through: of 40,000 keys read once, 3 "
-         "were copied into the hot cache instead of 30,197."),
+         "Widens the hot-cache admission sketch 64× and decays it every width/2 increments. One-shot keys "
+         "admitted to the hot cache drop from 30,197 of 40,000 to 3."),
     ],
     "uccl-project/uccl": [
         ("P2P transfer", [1120],
-         "Opt-in cooperative scheduling for the P2P proxies, so a small transfer on one connection no "
-         "longer waits behind a whole KV-cache transfer on another."),
+         "Adds an opt-in cooperative proxy modeled on NCCL's: up to 32 requests take turns posting at most "
+         "16 IOVs each. A small transfer starts while another connection's whole KV-cache transfer is "
+         "still running."),
     ],
     "kai-scheduler/KAI-Scheduler": [
         ("GPU accounting", [2530],
-         "Allocated GPUs count every device of a multi-device fractional pod; a pod with 0.5 GPU on each "
-         "of two devices showed up in queue status and metrics as 0.5 GPU."),
+         "Scales the allocated GPU fraction by the device count, so a pod with 0.5 GPU on each of two "
+         "devices reports 1 GPU allocated, up from 0.5, in queue status and metrics."),
         ("Fair share", [2794],
-         "Time-based fair share measures a project against its department's share. With two departments, "
-         "two equal projects held the GPUs in 100% and 0% of cycles; with this change, 47% and 52%."),
+         "Measures a child queue's usage against its parent's share of the cluster. In a two-department "
+         "simulation, two equal projects hold the GPUs 47% and 52% of the time; main gives 100% and 0%."),
         ("Reclaim", [2832],
-         "Reclaim checks quotas once per victim queue instead of once per job: a full reclaim cycle is "
-         "10–14% faster in the repo's benchmarks, with the same decisions."),
+         "Caches the proportion victim check per victim queue and reuses it for every job in that queue. "
+         "A full reclaim cycle runs 10–14% faster with identical decisions."),
     ],
 }
 
