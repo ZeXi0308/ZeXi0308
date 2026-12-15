@@ -34,6 +34,16 @@ HIDDEN = {
 # follow-ups; merged PRs come first and PRs no longer merged or open are dropped.
 # owner/repo is compared without case.
 HIGHLIGHTS = {
+    "uccl-project/uccl": [
+        ("P2P transfer", [1120],
+         "Adds an opt-in cooperative scheduler to the P2P proxies, modeled on NCCL's network proxy. The "
+         "blocking proxy runs each NIXL request, often a sequence's whole KV cache, to completion before the "
+         "next; with the switch on, up to 32 requests on different connections take turns, each posting at "
+         "most 16 IOVs per turn, and each connection keeps FIFO order. On two SM120 nodes over RoCEv2, with "
+         "64 KiB reads sharing the proxy with a 64 MiB read stream, small-request p99 latency falls from "
+         "23.3 ms to 48.2–48.7 µs and total throughput holds at 5.78 GB/s, with the large stream at 4.37 GB/s, "
+         "down from 5.77."),
+    ],
     "llm-d/llm-d-router": [
         ("P/D disaggregation", [4016, 4478, 4479, 5001],
          "Subtracts requests waiting on a KV transfer from queue depth in the saturation detector, the "
@@ -68,15 +78,6 @@ HIGHLIGHTS = {
          "`AcceleratorDevice::CopyBatch`. vLLM multi-turn serving through Mooncake rises from 2.9–3.2 to "
          "4.8–4.9 req/s on default pageable memory, and to 5.5 req/s with pinned memory, level with vLLM's "
          "own offload."),
-    ],
-    "uccl-project/uccl": [
-        ("P2P transfer", [1120],
-         "Adds an opt-in cooperative scheduler to the P2P proxies, modeled on NCCL's network proxy. Each "
-         "NIXL request reaches a proxy as one vector, often a sequence's whole KV cache, which the blocking "
-         "proxy runs to completion before the next; with the switch on, up to 32 requests on different "
-         "connections take turns, each posting at most 16 IOVs per turn with 64 in flight. Per-connection "
-         "FIFO and write ordering on overlapping ranges are kept, and in the regression test a small "
-         "request's first post moves from step 20 to step 11."),
     ],
     "NVIDIA/NVSentinel": [
         ("Validation", [2032],
