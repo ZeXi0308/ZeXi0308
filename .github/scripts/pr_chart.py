@@ -30,7 +30,7 @@ HIDDEN = {
     "prometheus/common",
 }
 # Representative work shown under the chart, described by hand: repository -> rows
-# of (area, PR numbers, text) in display order. A row is one PR, or one PR and its
+# of (area, PR numbers, text); repositories and rows appear in this order. A row is one PR, or one PR and its
 # follow-ups; merged PRs come first and PRs no longer merged or open are dropped.
 # owner/repo is compared without case.
 HIGHLIGHTS = {
@@ -58,16 +58,6 @@ HIGHLIGHTS = {
          "the flow-control queue before the engine preempts. On workloads past vLLM's KV capacity, "
          "preemptions fall from 20–70% of requests to 0."),
     ],
-    "NVIDIA/NVSentinel": [
-        ("Validation", [2032],
-         "Re-checks readiness on the live node inside the release patch, so a node that picks up a new "
-         "fault after its last check stays gated. The request fails with a `ReleaseBlocked` condition "
-         "naming the node."),
-        ("Remediation", [2149],
-         "Keeps the remediation attempt count through post-repair validation and resets it when "
-         "validation releases the node, so `maxRemediationAttempts` caps a node that keeps failing "
-         "validation."),
-    ],
     "kvcache-ai/Mooncake": [
         ("Transfer engine", [5723, 6340],
          "Cuts the cost of the RDMA notification channel: the Store's engines turn it off with a "
@@ -84,19 +74,22 @@ HIGHLIGHTS = {
     ],
     "uccl-project/uccl": [
         ("P2P transfer", [1120],
-         "Adds an opt-in cooperative proxy modeled on NCCL's: up to 32 requests take turns posting at most "
-         "16 IOVs each. A small transfer starts while another connection's whole KV-cache transfer is "
-         "still running."),
+         "Adds an opt-in cooperative scheduler to the P2P proxies, modeled on NCCL's network proxy. Each "
+         "NIXL request reaches a proxy as one vector, often a sequence's whole KV cache, which the blocking "
+         "proxy runs to completion before the next; with the switch on, up to 32 requests on different "
+         "connections take turns, each posting at most 16 IOVs per turn with 64 in flight. Per-connection "
+         "FIFO and write ordering on overlapping ranges are kept, and in the regression test a small "
+         "request's first post moves from step 20 to step 11."),
     ],
-    "sgl-project/sglang": [
-        ("PD disaggregation", [57031],
-         "Allocates PD decode slots from the tail of the free list, keeping incoming KV in contiguous runs "
-         "for the Mooncake transfer. On one RTX 4090, p50 TTFT falls from 1.5–3.8 s to 0.9 s and p90 from "
-         "5.3–12.8 s to 2.3–2.4 s."),
-        ("DP routing", [56989],
-         "Restricts the DP controller's `total_requests` and `total_tokens` dispatch to active ranks and "
-         "aborts a request when none is routable. This keeps a dead rank under elastic EP from blocking "
-         "the controller's event loop and hanging every later request."),
+    "NVIDIA/NVSentinel": [
+        ("Validation", [2032],
+         "Re-checks readiness on the live node inside the release patch, so a node that picks up a new "
+         "fault after its last check stays gated. The request fails with a `ReleaseBlocked` condition "
+         "naming the node."),
+        ("Remediation", [2149],
+         "Keeps the remediation attempt count through post-repair validation and resets it when "
+         "validation releases the node, so `maxRemediationAttempts` caps a node that keeps failing "
+         "validation."),
     ],
     "kai-scheduler/KAI-Scheduler": [
         ("GPU accounting", [2530],
@@ -108,6 +101,16 @@ HIGHLIGHTS = {
         ("Reclaim", [2832],
          "Caches the proportion victim check per victim queue and reuses it for every job in that queue. "
          "A full reclaim cycle runs 10–14% faster with identical decisions."),
+    ],
+    "sgl-project/sglang": [
+        ("PD disaggregation", [57031],
+         "Allocates PD decode slots from the tail of the free list, keeping incoming KV in contiguous runs "
+         "for the Mooncake transfer. On one RTX 4090, p50 TTFT falls from 1.5–3.8 s to 0.9 s and p90 from "
+         "5.3–12.8 s to 2.3–2.4 s."),
+        ("DP routing", [56989],
+         "Restricts the DP controller's `total_requests` and `total_tokens` dispatch to active ranks and "
+         "aborts a request when none is routable. This keeps a dead rank under elastic EP from blocking "
+         "the controller's event loop and hanging every later request."),
     ],
 }
 
@@ -312,22 +315,24 @@ def readme_section(rows, sizes):
         "| Repository | Area | PRs | Highlight |",
         "| --- | --- | --- | --- |",
     ]
-    highlights = {repo.lower(): notes for repo, notes in HIGHLIGHTS.items()}
-    for repo, merged, opened in rows:
-        named, previous = False, None
-        for area, numbers, text in highlights.get(repo.lower(), []):
+    found = {repo.lower(): (repo, merged, opened) for repo, merged, opened in rows}
+    for key, entries in HIGHLIGHTS.items():
+        if key.lower() not in found:
+            continue
+        repo, merged, opened = found[key.lower()]
+        named = False
+        for area, numbers, text in entries:
             numbers = [n for n in numbers if n in merged] + [n for n in numbers if n in opened]
             if not numbers:
                 continue
-            # The repository, and an area repeated on consecutive rows, are named once.
+            # The repository is named on its first row only.
             name = "" if named else f"[{repo.split('/')[1]}](https://github.com/{repo})"
-            label = "" if area == previous else area
-            named, previous = True, area
+            named = True
             prs = " ".join(
                 f"{'🟣' if n in merged else '🟢'}&nbsp;[#{n}](https://github.com/{repo}/pull/{n})"
                 for n in numbers
             )
-            lines.append(f"| {name} | {label} | {prs} | {text} |")
+            lines.append(f"| {name} | {area} | {prs} | {text} |")
     lines += [
         "",
         "<details>",
