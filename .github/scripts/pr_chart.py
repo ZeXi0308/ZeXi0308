@@ -35,10 +35,10 @@ HIDDEN = {
 # owner/repo is compared without case.
 HIGHLIGHTS = {
     "llm-d/llm-d-router": [
-        ("P/D disaggregation", [4016, 4478, 4479],
+        ("P/D disaggregation", [4016, 4478, 4479, 5001],
          "Subtracts requests waiting on a KV transfer from queue depth in the saturation detector, the "
-         "admitter and the filter. With two transfers per decode endpoint, the admitter's saturation "
-         "reading falls from 0.4 to 0."),
+         "admitter and the filter, and judges saturation per prefill and decode stage. With two transfers "
+         "per decode endpoint, the admitter's saturation reading falls from 0.4 to 0."),
         ("SLO scheduling", [4471],
          "Charges queueing time to the TTFT SLO, so the admitter sheds requests that would miss their "
          "deadline. On-time first tokens rise from 0 to 36 of 48, and median TTFT of short requests falls "
@@ -46,6 +46,10 @@ HIGHLIGHTS = {
         ("Flow control", [4405, 5139],
          "Moves flow-metric cleanup off the dispatch loop and skips it for IDs folded into `other`. At "
          "20,000 flows, a GC cycle blocks dispatch for 13 ms, down from 2.9 s."),
+        ("Flow control", [4641],
+         "Holds a dispatch reservation for each request until placement, so a burst counts toward the "
+         "queue threshold as it is dispatched. Engine-queue peaks fall from 64 to 13, and with 47–48 ms "
+         "prompt rendering, interactive p90 TTFT drops from 10.8–13.5 s to 5.1–5.7 s."),
         ("Flow control", [4610],
          "Switches an overloaded band to a short queue-wait budget until its backlog clears. On one L4 at "
          "1.5× overload, median TTFT drops from 30.4 s to 3.4 s with all 750 burst requests served."),
@@ -65,19 +69,34 @@ HIGHLIGHTS = {
          "validation."),
     ],
     "kvcache-ai/Mooncake": [
-        ("Transfer engine", [5723],
-         "Turns off the RDMA notification channel for the Store's engines with a per-engine switch. Each "
-         "new endpoint pins 0 MiB, down from 32 MiB, and the first read from a new peer takes 4–11 ms, "
-         "down from 11–25 ms."),
+        ("Transfer engine", [5723, 6340],
+         "Cuts the cost of the RDMA notification channel: the Store's engines turn it off with a "
+         "per-engine switch, and engines that keep it sleep on CQ events when idle. Pinned memory per new "
+         "endpoint drops from 32 MiB to 0, and idle CPU per process from 59.5 to 0.56 ms/s at unchanged RTT."),
         ("Cache admission", [5724],
          "Widens the hot-cache admission sketch 64× and decays it every width/2 increments. One-shot keys "
          "admitted to the hot cache drop from 30,197 of 40,000 to 3."),
+        ("KV offload", [6376],
+         "Submits the GPU copies of a local KV load as one batch through a new "
+         "`AcceleratorDevice::CopyBatch`. vLLM multi-turn serving through Mooncake rises from 2.9–3.2 to "
+         "4.8–4.9 req/s on default pageable memory, and to 5.5 req/s with pinned memory, level with vLLM's "
+         "own offload."),
     ],
     "uccl-project/uccl": [
         ("P2P transfer", [1120],
          "Adds an opt-in cooperative proxy modeled on NCCL's: up to 32 requests take turns posting at most "
          "16 IOVs each. A small transfer starts while another connection's whole KV-cache transfer is "
          "still running."),
+    ],
+    "sgl-project/sglang": [
+        ("PD disaggregation", [57031],
+         "Allocates PD decode slots from the tail of the free list, keeping incoming KV in contiguous runs "
+         "for the Mooncake transfer. On one RTX 4090, p50 TTFT falls from 1.5–3.8 s to 0.9 s and p90 from "
+         "5.3–12.8 s to 2.3–2.4 s."),
+        ("DP routing", [56989],
+         "Restricts the DP controller's `total_requests` and `total_tokens` dispatch to active ranks and "
+         "aborts a request when none is routable. This keeps a dead rank under elastic EP from blocking "
+         "the controller's event loop and hanging every later request."),
     ],
     "kai-scheduler/KAI-Scheduler": [
         ("GPU accounting", [2530],
