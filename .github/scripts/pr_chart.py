@@ -50,9 +50,6 @@ HIGHLIGHTS = {
          "Holds a dispatch reservation for each request until placement, so a burst counts toward the "
          "queue threshold as it is dispatched. Engine-queue peaks fall from 64 to 13, and with 47–48 ms "
          "prompt rendering, interactive p90 TTFT drops from 10.8–13.5 s to 5.1–5.7 s."),
-        ("Flow control", [4610],
-         "Switches an overloaded band to a short queue-wait budget until its backlog clears. On one L4 at "
-         "1.5× overload, median TTFT drops from 30.4 s to 3.4 s with all 750 burst requests served."),
         ("Flow control", [4464],
          "Reserves KV cache for the remaining decode growth of running requests, so new requests wait in "
          "the flow-control queue before the engine preempts. On workloads past vLLM's KV capacity, "
