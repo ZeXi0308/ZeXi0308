@@ -228,7 +228,6 @@ def counts(merged, opened):
 def render(rows, avatars, theme):
     c = THEMES[theme]
     most = max(len(merged) + len(opened) for _, merged, opened in rows)
-    totals = {"merged": sum(len(m) for _, m, _ in rows), "open": sum(len(o) for _, _, o in rows)}
 
     defs = ['<clipPath id="avatar" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx="0.22"/></clipPath>']
     for kind in ("merged", "open"):
@@ -239,16 +238,7 @@ def render(rows, avatars, theme):
         )
 
     body = []
-    right = WIDTH - PAD
-    for kind in ("open", "merged"):  # legend, laid out from the right edge
-        label = f"{totals[kind]} {kind}"
-        body.append(f'<text class="legend" x="{right}" y="{PAD + 15}" text-anchor="end">{label}</text>')
-        right -= len(label) * 7 + 8
-        body.append(f'<circle cx="{right + 2}" cy="{PAD + 11}" r="4" fill="url(#{kind})"/>')
-        right -= 18
-    body.append(f'<line x1="{PAD}" y1="{PAD + 32}" x2="{WIDTH - PAD}" y2="{PAD + 32}" class="rule"/>')
-
-    y = PAD + 52
+    y = PAD
     for index, (repo, merged, opened) in enumerate(rows):
         owner, name = (escape(part) for part in repo.split("/", 1))
         # White tile behind the avatar, so logos drawn on transparency stay legible in dark mode.
@@ -284,12 +274,10 @@ def render(rows, avatars, theme):
     height = y - ROW_GAP + PAD
 
     style = (
-        f".legend{{font:12px {SANS};fill:{c['muted']}}}"
         f".name{{font:600 14px {SANS};fill:{c['fg']}}}"
         f".owner{{font-weight:400;fill:{c['muted']}}}"
         f".count{{font:12px {SANS};fill:{c['muted']}}}"
         f".tag{{font:11px {MONO}}}"
-        f".rule{{stroke:{c['border']}}}"
         f".frame{{fill:none;stroke:{c['border']}}}"
     )
     return "\n".join(
