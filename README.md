@@ -5,35 +5,32 @@ Hi there 👋, I'm Zachary, a master's student in HPC at Politecnico di Milano. 
 Feel free to reach out on [LinkedIn](https://www.linkedin.com/in/zacharyzhao0803/) or by email at [ongarabazanadi77@gmail.com](mailto:ongarabazanadi77@gmail.com).
 
 <!-- pr-chart:start -->
-<details>
-<summary>Open-source contributions</summary>
-<br>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ZeXi0308/ZeXi0308/main/.github/readme/pr-chart-dark.svg">
-  <img alt="Open-source pull requests by repository" src="https://raw.githubusercontent.com/ZeXi0308/ZeXi0308/main/.github/readme/pr-chart-light.svg">
-</picture>
-
-🟣 Merged · 🟢 Open
+Selected open-source contributions · 🟣 merged · 🟢 open
 
 | Repository | Area | PRs | Highlight |
 | --- | --- | --- | --- |
-| [**UCCL**](https://github.com/uccl-project/uccl) | P2P scheduling | 🟣&nbsp;[#1120](https://github.com/uccl-project/uccl/pull/1120) | Implemented cooperative proxy scheduling to mitigate head-of-line blocking. Reduced small-transfer p99 latency from **23.3 ms to 48.2 µs** while maintaining aggregate throughput in a two-node RoCEv2 benchmark. |
-| [**Mooncake**](https://github.com/kvcache-ai/Mooncake) | RDMA notifications | 🟣&nbsp;[#5723](https://github.com/kvcache-ai/Mooncake/pull/5723) 🟣&nbsp;[#6340](https://github.com/kvcache-ai/Mooncake/pull/6340) | Eliminated **32 MiB** of pinned memory per Store endpoint and reduced idle notification CPU consumption by **99%** for engines retaining notifications. |
-|  | KV offload | 🟢&nbsp;[#6376](https://github.com/kvcache-ai/Mooncake/pull/6376) | Batched GPU copies for local KV loads, improving vLLM serving throughput from **2.9–3.2 to 4.8–4.9 req/s**, reaching **5.5 req/s** with pinned memory. |
-|  | Cache admission | 🟣&nbsp;[#5724](https://github.com/kvcache-ai/Mooncake/pull/5724) | Improved frequency sketch sizing and aging, reducing false admissions from **30,197 to 3** among 40,000 one-shot keys. |
-| [**llm-d-router**](https://github.com/llm-d/llm-d-router) | P/D disaggregation | 🟣&nbsp;[#4016](https://github.com/llm-d/llm-d-router/pull/4016) 🟣&nbsp;[#4478](https://github.com/llm-d/llm-d-router/pull/4478) 🟣&nbsp;[#4479](https://github.com/llm-d/llm-d-router/pull/4479) 🟣&nbsp;[#5001](https://github.com/llm-d/llm-d-router/pull/5001) | Corrected stage-specific saturation accounting by excluding requests awaiting KV transfers from engine queue pressure. |
-|  | SLO scheduling | 🟣&nbsp;[#4471](https://github.com/llm-d/llm-d-router/pull/4471) | Incorporated queueing time into TTFT admission decisions, improving deadline attainment from **0/48 to 36/48**. |
-|  | Flow control | 🟣&nbsp;[#4405](https://github.com/llm-d/llm-d-router/pull/4405) 🟣&nbsp;[#5139](https://github.com/llm-d/llm-d-router/pull/5139) | Moved metric cleanup off the dispatch path, reducing dispatch stalls from **2.9 s to 13 ms** at 20,000 flows. |
-|  | Admission control | 🟢&nbsp;[#4641](https://github.com/llm-d/llm-d-router/pull/4641) | Introduced dispatch reservations to prevent burst oversubscription, reducing peak engine queue depth from **64 to 13**. |
-|  | KV capacity | 🟢&nbsp;[#4464](https://github.com/llm-d/llm-d-router/pull/4464) | Reserved KV capacity for future decode growth, reducing preemption rates from **20–70% to zero** under memory pressure. |
-| [**SGLang**](https://github.com/sgl-project/sglang) | P/D disaggregation | 🟢&nbsp;[#57031](https://github.com/sgl-project/sglang/pull/57031) | Improved KV allocation contiguity for Mooncake transfers, reducing p90 TTFT from **5.3–12.8 s to 2.3–2.4 s** in single-GPU tests. |
-|  | DP routing | 🟢&nbsp;[#56989](https://github.com/sgl-project/sglang/pull/56989) | Made load-aware dispatch respect active ranks under elastic EP, preventing controller-wide request stalls. |
-| [**KAI-Scheduler**](https://github.com/kai-scheduler/KAI-Scheduler) | Reclaim | 🟢&nbsp;[#2832](https://github.com/kai-scheduler/KAI-Scheduler/pull/2832) | Cached victim-filter decisions per queue, reducing reclaim-cycle latency by **10–14%** in built-in 100–500-node benchmarks. |
-|  | Fair sharing | 🟢&nbsp;[#2794](https://github.com/kai-scheduler/KAI-Scheduler/pull/2794) | Corrected hierarchical fair-share accounting, restoring GPU allocation fairness from **100/0 to 47/52** in simulation. |
-|  | GPU accounting | 🟣&nbsp;[#2530](https://github.com/kai-scheduler/KAI-Scheduler/pull/2530) | Corrected resource accounting for fractional GPU workloads spanning multiple devices. |
-| [**NVSentinel**](https://github.com/NVIDIA/NVSentinel) | Node validation | 🟣&nbsp;[#2032](https://github.com/NVIDIA/NVSentinel/pull/2032) | Prevented premature node release when new GPU faults occur between validation and release. |
-|  | Remediation | 🟣&nbsp;[#2149](https://github.com/NVIDIA/NVSentinel/pull/2149) | Preserved remediation attempt counts across post-repair validation to enforce retry limits. |
+| [**UCCL**](https://github.com/uccl-project/uccl) | P2P scheduling | 🟣&nbsp;[#1120](https://github.com/uccl-project/uccl/pull/1120) 🟢&nbsp;[#1234](https://github.com/uccl-project/uccl/pull/1234) | Added an opt-in scheduler that lets up to 32 requests take turns on one P2P proxy, so a small transfer does not wait for a whole KV cache: small-read p99 **23.3 ms → 48.2–48.7 µs** in a two-node test, total throughput unchanged. The follow-up removes the scheduler's overhead on scattered reads: **63.5 → 95.9 Gbps**, back to line rate. |
+|  | Completion tracking | 🟣&nbsp;[#1204](https://github.com/uccl-project/uccl/pull/1204) | Made request-ID comparison wrap-safe. After 2³² requests on a connection (about **12 hours** at 100,000 requests/s), every new request was reported complete while still in flight. |
+|  | Congestion control | 🟣&nbsp;[#1112](https://github.com/uccl-project/uccl/pull/1112) | Capped each EQDS grant pass at one attempt per idle sender. With two or more idle senders and no credit buffers left, the pass had looped forever and frozen the pacer. |
+| [**Mooncake**](https://github.com/kvcache-ai/Mooncake) | Multi-NIC balancing | 🟣&nbsp;[#6547](https://github.com/kvcache-ai/Mooncake/pull/6547) | Advanced the round-robin NIC counter once per submission. On four-NIC hosts, 1,100-block batches had all left through one NIC: writes **11.8 → 46.7 Gb/s**. |
+|  | RDMA notifications | 🟣&nbsp;[#5723](https://github.com/kvcache-ai/Mooncake/pull/5723) 🟣&nbsp;[#6340](https://github.com/kvcache-ai/Mooncake/pull/6340) | Turned the notification channel off for the Store, which never uses it (**32 MiB** pinned memory saved per endpoint). Where it stays on, idle workers now sleep: idle CPU **59.5 → 0.56 ms/s**. |
+|  | KV offload | 🟢&nbsp;[#6376](https://github.com/kvcache-ai/Mooncake/pull/6376) | Submitted the GPU copies of a KV load as one batch: vLLM multi-turn throughput **2.9–3.2 → 4.8–4.9 req/s**, and **4.1 → 5.5 req/s** with pinned memory. |
+|  | Cache admission | 🟣&nbsp;[#5724](https://github.com/kvcache-ai/Mooncake/pull/5724) | Widened the count-min sketch and retuned its decay, so the second-touch gate keeps out keys read only once: on a long stream of new keys, admissions fell **99.9% → 1.6%**. |
+|  | Eviction | 🟣&nbsp;[#6134](https://github.com/kvcache-ai/Mooncake/pull/6134) | Skipped eviction for values larger than any segment, since eviction cannot make them fit. Twenty such puts had wiped **1,289 of 2,000** cached objects. |
+| [**llm-d-router**](https://github.com/llm-d/llm-d-router) | P/D disaggregation | 🟣&nbsp;[#4016](https://github.com/llm-d/llm-d-router/pull/4016) 🟣&nbsp;[#4478](https://github.com/llm-d/llm-d-router/pull/4478) 🟣&nbsp;[#4479](https://github.com/llm-d/llm-d-router/pull/4479) 🟣&nbsp;[#5001](https://github.com/llm-d/llm-d-router/pull/5001) | Took requests waiting on a KV transfer out of queue depth and judged prefill and decode separately. At default settings, **two** such requests per decode endpoint had made the probabilistic admitter reject all negative-priority traffic. |
+|  | SLO scheduling | 🟣&nbsp;[#4471](https://github.com/llm-d/llm-d-router/pull/4471) | Charged queueing time against the TTFT SLO and shed requests that would miss it. In a 48-request test, on-time first tokens rose **0 → 36**, and short-request median TTFT fell **727 → 90 ms**. |
+|  | Flow control | 🟣&nbsp;[#4405](https://github.com/llm-d/llm-d-router/pull/4405) 🟣&nbsp;[#5139](https://github.com/llm-d/llm-d-router/pull/5139) | Moved flow-metric cleanup off the dispatch loop. Collecting 20,000 idle flows had blocked all dispatch: **2.9 s → 13 ms**. |
+|  | Admission control | 🟣&nbsp;[#5230](https://github.com/llm-d/llm-d-router/pull/5230) 🟢&nbsp;[#4641](https://github.com/llm-d/llm-d-router/pull/4641) | Turned on in-flight load accounting by default, so flow control sees requests sent between metric scrapes: high-priority TTFT **15 → 3.8 s**. The open PR also counts requests still being placed: burst queue peak **64 → 13**. |
+|  | KV capacity | 🟢&nbsp;[#4464](https://github.com/llm-d/llm-d-router/pull/4464) | Added an opt-in reserve of KV cache for tokens that running requests have yet to generate, so new requests queue before the engine has to preempt: preempted requests **20–70% → 0** on three overloaded workloads. |
+| [**SGLang**](https://github.com/sgl-project/sglang) | P/D disaggregation | 🟢&nbsp;[#57031](https://github.com/sgl-project/sglang/pull/57031) | Took decode slots from the tail of the free list, so incoming KV lands in **10–15× fewer** fragments: p90 TTFT **4.9–12.9 → 2.2 s** over two runs each. |
+|  | DP routing | 🟢&nbsp;[#56989](https://github.com/sgl-project/sglang/pull/56989) | Restricted load-based DP dispatch to live ranks under elastic EP. One dead rank had hung every later request. |
+| [**KAI-Scheduler**](https://github.com/kai-scheduler/KAI-Scheduler) | Reclaim | 🟢&nbsp;[#2832](https://github.com/kai-scheduler/KAI-Scheduler/pull/2832) | Cached the quota check per victim queue, since it never looks at the individual job: reclaim cycles **10–14% faster** at 100–500 nodes, same decisions. |
+|  | Fair sharing | 🟢&nbsp;[#2794](https://github.com/kai-scheduler/KAI-Scheduler/pull/2794) | Measured each project's GPU history against its department's share. Two equal projects went from **100% / 0% to 47% / 52%** of scheduling cycles in simulation. |
+|  | GPU accounting | 🟣&nbsp;[#2530](https://github.com/kai-scheduler/KAI-Scheduler/pull/2530) | Counted every device of a multi-GPU fractional pod: half of each of two GPUs, reported as **0.5**, now counts as **1**. |
+| [**NVSentinel**](https://github.com/NVIDIA/NVSentinel) | Fault detection | 🟣&nbsp;[#2407](https://github.com/NVIDIA/NVSentinel/pull/2407) | Scanned the current boot's log at startup, catching GPU XID errors raised before the monitor came up. A default install had missed them after a reboot. |
+|  | Node draining | 🟣&nbsp;[#2588](https://github.com/NVIDIA/NVSentinel/pull/2588) | Drained a node for a new fault even when earlier events of its quarantine had expired. Such nodes had retried forever without draining. |
+|  | Node validation | 🟣&nbsp;[#2032](https://github.com/NVIDIA/NVSentinel/pull/2032) | Re-checked readiness inside the release patch, so a node that faults after its last check stays out of service. |
+|  | Remediation | 🟣&nbsp;[#2149](https://github.com/NVIDIA/NVSentinel/pull/2149) | Kept the repair-attempt count through validation, so `maxRemediationAttempts` stops a node that fails validation again and again. |
 
 <details>
 <summary>All PR links</summary>
@@ -47,8 +44,6 @@ Feel free to reach out on [LinkedIn](https://www.linkedin.com/in/zacharyzhao0803
 | [kai-scheduler/KAI-Scheduler](https://github.com/kai-scheduler/KAI-Scheduler) | [#2529](https://github.com/kai-scheduler/KAI-Scheduler/pull/2529) [#2530](https://github.com/kai-scheduler/KAI-Scheduler/pull/2530) [#2552](https://github.com/kai-scheduler/KAI-Scheduler/pull/2552) | [#2898](https://github.com/kai-scheduler/KAI-Scheduler/pull/2898) [#2832](https://github.com/kai-scheduler/KAI-Scheduler/pull/2832) [#2899](https://github.com/kai-scheduler/KAI-Scheduler/pull/2899) [#2804](https://github.com/kai-scheduler/KAI-Scheduler/pull/2804) [#2794](https://github.com/kai-scheduler/KAI-Scheduler/pull/2794) |
 | [ai-dynamo/nixl](https://github.com/ai-dynamo/nixl) | [#2727](https://github.com/ai-dynamo/nixl/pull/2727) | [#2860](https://github.com/ai-dynamo/nixl/pull/2860) |
 | [sgl-project/sglang](https://github.com/sgl-project/sglang) |  | [#57031](https://github.com/sgl-project/sglang/pull/57031) [#56989](https://github.com/sgl-project/sglang/pull/56989) |
-
-</details>
 
 </details>
 <!-- pr-chart:end -->

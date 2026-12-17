@@ -1,4 +1,4 @@
-name: PR chart
+name: PR list
 
 on:
   schedule:
@@ -18,13 +18,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Render the chart
+      - name: Update the PR list
         run: python3 .github/scripts/pr_chart.py
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Commit the chart if it changed
+      - name: Commit the README if it changed
         run: |
-          git add README.md .github/readme
+          git add README.md
           if git diff --cached --quiet; then exit 0; fi
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update PR chart'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update PR list'
           git push
