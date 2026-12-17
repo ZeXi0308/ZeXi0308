@@ -238,7 +238,7 @@ def render(rows, avatars, theme):
             f'<stop offset="1" stop-color="{end}"/></linearGradient>'
         )
 
-    body = [f'<text class="title" x="{PAD}" y="{PAD + 16}">Open-source pull requests</text>']
+    body = []
     right = WIDTH - PAD
     for kind in ("open", "merged"):  # legend, laid out from the right edge
         label = f"{totals[kind]} {kind}"
@@ -284,7 +284,6 @@ def render(rows, avatars, theme):
     height = y - ROW_GAP + PAD
 
     style = (
-        f".title{{font:600 16px {SANS};fill:{c['fg']}}}"
         f".legend{{font:12px {SANS};fill:{c['muted']}}}"
         f".name{{font:600 14px {SANS};fill:{c['fg']}}}"
         f".owner{{font-weight:400;fill:{c['muted']}}}"
@@ -352,7 +351,7 @@ def readme_section(rows):
     return "\n".join(
         [
             "<details>",
-            "<summary>Open-source contributions</summary>",
+            "<summary>Main open-source contributions</summary>",
             "<br>",
             "",
             "<picture>",

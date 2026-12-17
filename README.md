@@ -6,7 +6,7 @@ Feel free to reach out on [LinkedIn](https://www.linkedin.com/in/zacharyzhao0803
 
 <!-- pr-chart:start -->
 <details>
-<summary>Open-source contributions</summary>
+<summary>Main open-source contributions</summary>
 <br>
 
 <picture>

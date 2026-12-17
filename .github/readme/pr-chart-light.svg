@@ -1,9 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="508" viewBox="0 0 800 508" role="img" aria-labelledby="title">
 <title id="title">Open-source pull requests by repository</title>
-<style>.title{font:600 16px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#1f2328}.legend{font:12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#59636e}.name{font:600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#1f2328}.owner{font-weight:400;fill:#59636e}.count{font:12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#59636e}.tag{font:11px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}.rule{stroke:#d1d9e0}.frame{fill:none;stroke:#d1d9e0}</style>
+<style>.legend{font:12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#59636e}.name{font:600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#1f2328}.owner{font-weight:400;fill:#59636e}.count{font:12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;fill:#59636e}.tag{font:11px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}.rule{stroke:#d1d9e0}.frame{fill:none;stroke:#d1d9e0}</style>
 <defs><clipPath id="avatar" clipPathUnits="objectBoundingBox"><rect width="1" height="1" rx="0.22"/></clipPath><linearGradient id="merged"><stop offset="0" stop-color="#8250df"/><stop offset="1" stop-color="#a475f9"/></linearGradient><linearGradient id="open"><stop offset="0" stop-color="#1a7f37"/><stop offset="1" stop-color="#2da44e"/></linearGradient></defs>
 <rect x="0.5" y="0.5" width="799" height="507" rx="10" fill="#ffffff" stroke="#d1d9e0"/>
-<text class="title" x="24" y="40">Open-source pull requests</text>
 <text class="legend" x="776" y="39" text-anchor="end">22 open</text>
 <circle cx="721" cy="35" r="4" fill="url(#open)"/>
 <text class="legend" x="701" y="39" text-anchor="end">44 merged</text>
