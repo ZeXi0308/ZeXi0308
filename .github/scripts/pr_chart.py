@@ -347,10 +347,6 @@ def readme_section(rows):
             f'  <img alt="Open-source pull requests by repository" src="{chart.format("light")}">',
             "</picture>",
             "",
-            "🟣 Merged · 🟢 Open",
-            "",
-            *highlights_table(rows),
-            "",
             "</details>",
         ]
     )
